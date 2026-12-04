@@ -392,7 +392,7 @@ def build_html(df: pd.DataFrame, report: dict, charts: dict[str, Path]) -> str:
 <ul>
   <li><strong>Home Dashboard:</strong> Expanded all-in-one overview with KPI cards, market pulse, and state/language directory.</li>
   <li><strong>Explore Data:</strong> Interactive Plotly EDA charts, statistical summaries, and missing-value diagnostics.</li>
-  <li><strong>Predict Price:</strong> 12-feature slider-based valuation form supporting <strong>Gaj</strong>, <strong>Sq Ft</strong>, <strong>Sq Meters</strong>, and <strong>Marla</strong>, plus 12 state/region currencies and 8 languages.</li>
+  <li><strong>Predict Price:</strong> 12-feature slider-based valuation form with zero-data validation, <strong>Gaj</strong>, <strong>Sq Ft</strong>, <strong>Sq Meters</strong>, and <strong>Marla</strong> unit conversion, Random Forest / Decision Tree model selector, 12 state/region currencies, and 8 languages.</li>
   <li><strong>Model Performance:</strong> R², MAE, MSE, RMSE, residual analysis, and feature importance charts.</li>
 </ul>
 

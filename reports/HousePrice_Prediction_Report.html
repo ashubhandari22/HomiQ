@@ -213,7 +213,7 @@
 <ul>
   <li><strong>Home Dashboard:</strong> Expanded all-in-one overview with KPI cards, market pulse, and state/language directory.</li>
   <li><strong>Explore Data:</strong> Interactive Plotly EDA charts, statistical summaries, and missing-value diagnostics.</li>
-  <li><strong>Predict Price:</strong> 12-feature slider-based valuation form supporting <strong>Gaj</strong>, <strong>Sq Ft</strong>, <strong>Sq Meters</strong>, and <strong>Marla</strong>, plus 12 state/region currencies and 8 languages.</li>
+  <li><strong>Predict Price:</strong> 12-feature slider-based valuation form with zero-data validation, <strong>Gaj</strong>, <strong>Sq Ft</strong>, <strong>Sq Meters</strong>, and <strong>Marla</strong> unit conversion, Random Forest / Decision Tree model selector, 12 state/region currencies, and 8 languages.</li>
   <li><strong>Model Performance:</strong> R², MAE, MSE, RMSE, residual analysis, and feature importance charts.</li>
 </ul>
 
@@ -731,7 +731,11 @@ def main() -&gt; None:
 
     print(&quot;\n7. Saving trained pipeline and evaluation report...&quot;)
     save_artifacts(best_dt_pipeline, report, MODEL_PATH, REPORT_PATH)
+    import joblib
+    rf_path = BASE_DIR / &quot;models&quot; / &quot;rf_model.pkl&quot;
+    joblib.dump(comparison_models[&quot;Random Forest&quot;], rf_path)
     print(f&quot;   Saved model pipeline -&gt; {MODEL_PATH}&quot;)
+    print(f&quot;   Saved Random Forest pipeline -&gt; {rf_path}&quot;)
     print(f&quot;   Saved evaluation report -&gt; {REPORT_PATH}&quot;)
 
 
@@ -767,6 +771,7 @@ from src.preprocessing import (
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / &quot;data&quot; / &quot;housing.csv&quot;
 MODEL_PATH = BASE_DIR / &quot;models&quot; / &quot;house_price_model.pkl&quot;
+RF_MODEL_PATH = BASE_DIR / &quot;models&quot; / &quot;rf_model.pkl&quot;
 REPORT_PATH = BASE_DIR / &quot;models&quot; / &quot;evaluation_report.json&quot;
 LOGO_PATH = BASE_DIR / &quot;assets&quot; / &quot;project_logo.png&quot;
 
@@ -787,6 +792,22 @@ AREA_UNITS: dict[str, dict[str, float | str]] = {
     &quot;Marla&quot;: {&quot;to_sqft&quot;: 272.25, &quot;short&quot;: &quot;Marla&quot;},
 }
 
+FRIENDLY_LABELS: dict[str, str] = {
+    &quot;GrLivArea&quot;: &quot;Living Area (sq ft)&quot;,
+    &quot;LotArea&quot;: &quot;Plot / Lot Area (sq ft)&quot;,
+    &quot;BedroomAbvGr&quot;: &quot;Bedrooms&quot;,
+    &quot;FullBath&quot;: &quot;Full Bathrooms&quot;,
+    &quot;YearBuilt&quot;: &quot;Year Built&quot;,
+    &quot;YearRemodAdd&quot;: &quot;Remodel Year&quot;,
+    &quot;GarageCars&quot;: &quot;Garage Capacity (Cars)&quot;,
+    &quot;OverallQual&quot;: &quot;Build Quality (1–10)&quot;,
+    &quot;OverallCond&quot;: &quot;House Condition (1–10)&quot;,
+    &quot;TotalBsmtSF&quot;: &quot;Basement Area (sq ft)&quot;,
+    &quot;Neighborhood&quot;: &quot;Neighborhood&quot;,
+    &quot;HouseStyle&quot;: &quot;Stories / House Style&quot;,
+    &quot;SalePrice&quot;: &quot;Sale Price&quot;,
+}
+
 NAV_PAGES = [
     (&quot;Home Dashboard&quot;, &quot;nav_home&quot;),
     (&quot;Explore Dataset&quot;, &quot;nav_explore&quot;),
@@ -800,12 +821,12 @@ SVG_ICONS = {
     &quot;layers&quot;: &#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;polygon points=&quot;12 2 2 7 12 12 22 7 12 2&quot;/&gt;&lt;polyline points=&quot;2 17 12 22 22 17&quot;/&gt;&lt;polyline points=&quot;2 12 12 17 22 12&quot;/&gt;&lt;/svg&gt;&#x27;,
     &quot;cpu&quot;: &#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;4&quot; width=&quot;16&quot; height=&quot;16&quot; rx=&quot;2&quot;/&gt;&lt;rect x=&quot;9&quot; y=&quot;9&quot; width=&quot;6&quot; height=&quot;6&quot;/&gt;&lt;path d=&quot;M15 2v2&quot;/&gt;&lt;path d=&quot;M15 20v2&quot;/&gt;&lt;path d=&quot;M2 15h2&quot;/&gt;&lt;path d=&quot;M2 9h2&quot;/&gt;&lt;path d=&quot;M20 15h2&quot;/&gt;&lt;path d=&quot;M20 9h2&quot;/&gt;&lt;path d=&quot;M9 2v2&quot;/&gt;&lt;path d=&quot;M9 20v2&quot;/&gt;&lt;/svg&gt;&#x27;,
     &quot;activity&quot;: &#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;polyline points=&quot;22 12 18 12 15 21 9 3 6 12 2 12&quot;/&gt;&lt;/svg&gt;&#x27;,
-    &quot;home&quot;: &#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z&quot;/&gt;&lt;polyline points=&quot;9 22 9 12 15 12 15 22&quot;/&gt;&lt;/svg&gt;&#x27;,
+    &quot;home&quot;: &#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;24&quot; height=&quot;24&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 10.5 12 3l9 7.5&quot;/&gt;&lt;path d=&quot;M6 10v9&quot;/&gt;&lt;path d=&quot;M18 10v9&quot;/&gt;&lt;path d=&quot;M6 14.5h12&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;3&quot; r=&quot;1.5&quot; fill=&quot;currentColor&quot;/&gt;&lt;/svg&gt;&#x27;,
 }
 
 st.set_page_config(
     page_title=&quot;HomiQ – Public Property Valuation Platform&quot;,
-    page_icon=&quot;🏠&quot;,
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else &quot;🏠&quot;,
     layout=&quot;wide&quot;,
     initial_sidebar_state=&quot;collapsed&quot;,
 )
@@ -1165,12 +1186,20 @@ def cached_dataset() -&gt; pd.DataFrame:
 
 @st.cache_resource
 def cached_model():
-    &quot;&quot;&quot;Load the persisted Joblib pipeline without retraining.&quot;&quot;&quot;
+    &quot;&quot;&quot;Load the persisted Decision Tree Joblib pipeline without retraining.&quot;&quot;&quot;
     if not MODEL_PATH.exists():
         raise FileNotFoundError(
             f&quot;Trained model not found at &#x27;{MODEL_PATH}&#x27;. Run &#x27;python train.py&#x27; first.&quot;
         )
     return joblib.load(MODEL_PATH)
+
+
+@st.cache_resource
+def cached_rf_model():
+    &quot;&quot;&quot;Load the persisted Random Forest Joblib pipeline if available.&quot;&quot;&quot;
+    if RF_MODEL_PATH.exists():
+        return joblib.load(RF_MODEL_PATH)
+    return None
 
 
 @st.cache_data
@@ -1201,21 +1230,13 @@ def render_metric_card(label: str, value: str, icon_key: str = &quot;activity&qu
 
 
 def render_top_navbar() -&gt; tuple[str, str, str]:
-    &quot;&quot;&quot;Render brand strip, state/currency &amp; language selectors, and full-width navigation.&quot;&quot;&quot;
+    &quot;&quot;&quot;Render brand strip, independent state/currency &amp; language selectors, and full-width navigation.&quot;&quot;&quot;
     if &quot;active_page&quot; not in st.session_state:
         st.session_state.active_page = &quot;Home Dashboard&quot;
     if &quot;region&quot; not in st.session_state:
         st.session_state.region = &quot;India — Maharashtra (INR ₹)&quot;
     if &quot;lang&quot; not in st.session_state:
         st.session_state.lang = &quot;en&quot;
-
-    def on_region_change() -&gt; None:
-        selected = st.session_state.region_select
-        st.session_state.region = selected
-        st.session_state.lang = REGION_PRESETS[selected][&quot;default_lang&quot;]
-
-    def on_lang_change() -&gt; None:
-        st.session_state.lang = st.session_state.lang_select
 
     lang = st.session_state.lang
     region_list = list(REGION_PRESETS.keys())
@@ -1236,21 +1257,17 @@ def render_top_navbar() -&gt; tuple[str, str, str]:
             unsafe_allow_html=True,
         )
     with reg_col:
-        st.selectbox(
+        region = st.selectbox(
             t(lang, &quot;region_label&quot;),
             options=region_list,
-            index=region_list.index(st.session_state.region),
-            key=&quot;region_select&quot;,
-            on_change=on_region_change,
+            key=&quot;region&quot;,
         )
     with lang_col:
-        st.selectbox(
+        lang = st.selectbox(
             t(lang, &quot;lang_label&quot;),
             options=lang_keys,
-            index=lang_keys.index(st.session_state.lang),
             format_func=lambda k: LANGUAGES[k],
-            key=&quot;lang_select&quot;,
-            on_change=on_lang_change,
+            key=&quot;lang&quot;,
         )
 
     nav_cols = st.columns(len(NAV_PAGES), gap=&quot;small&quot;)
@@ -1266,7 +1283,7 @@ def render_top_navbar() -&gt; tuple[str, str, str]:
             st.rerun()
 
     st.divider()
-    return st.session_state.active_page, st.session_state.lang, st.session_state.region
+    return st.session_state.active_page, lang, region
 
 
 def page_home(df: pd.DataFrame, report: dict, lang: str, region: str) -&gt; None:
@@ -1386,7 +1403,7 @@ def page_home(df: pd.DataFrame, report: dict, lang: str, region: str) -&gt; None
     with c2:
         st.markdown(f&quot;#### {t(lang, &#x27;core_features&#x27;)}&quot;)
         feat_df = pd.DataFrame(
-            [{&quot;Feature&quot;: col, &quot;Description&quot;: FEATURE_DESCRIPTIONS[col]} for col in FEATURE_COLUMNS]
+            [{&quot;Feature&quot;: FRIENDLY_LABELS.get(col, col), &quot;Description&quot;: FEATURE_DESCRIPTIONS[col]} for col in FEATURE_COLUMNS]
         )
         st.dataframe(feat_df, width=&quot;stretch&quot;, hide_index=True)
 
@@ -1478,11 +1495,35 @@ def page_explore(df: pd.DataFrame, lang: str, region: str) -&gt; None:
     tab1, tab2, tab3 = st.tabs([&quot;Dataset Preview &amp; Stats&quot;, &quot;Missing Value Analysis&quot;, &quot;Interactive EDA Charts&quot;])
 
     with tab1:
-        st.subheader(&quot;First 15 Records&quot;)
-        st.dataframe(df.head(15), width=&quot;stretch&quot;)
+        st.subheader(&quot;Property Sales Records (Readable View)&quot;)
+        show_raw = st.toggle(&quot;Show all 81 raw dataset columns&quot;, value=False, key=&quot;explore_show_raw&quot;)
+        if show_raw:
+            st.dataframe(df.head(20), width=&quot;stretch&quot;)
+        else:
+            readable_df = df[FEATURE_COLUMNS + [TARGET_COLUMN]].head(20).copy()
+            readable_df[&quot;Neighborhood&quot;] = readable_df[&quot;Neighborhood&quot;].map(lambda c: NEIGHBORHOOD_NAMES.get(c, c))
+            readable_df[&quot;HouseStyle&quot;] = readable_df[&quot;HouseStyle&quot;].map(lambda s: HOUSE_STYLE_NAMES.get(s, s))
+            readable_df[TARGET_COLUMN] = readable_df[TARGET_COLUMN].map(lambda p: format_currency(float(p), region))
+            readable_df = readable_df.rename(columns={**FRIENDLY_LABELS, TARGET_COLUMN: f&quot;Sale Price ({code})&quot;})
+            st.dataframe(readable_df, width=&quot;stretch&quot;, hide_index=True)
 
-        st.subheader(&quot;Statistical Summary (Numerical Features)&quot;)
-        st.dataframe(df[NUMERIC_FEATURES + [TARGET_COLUMN]].describe().round(2), width=&quot;stretch&quot;)
+        st.subheader(f&quot;Statistical Summary (Prices in {code})&quot;)
+        stats_src = df[NUMERIC_FEATURES + [TARGET_COLUMN]].copy()
+        stats_src[TARGET_COLUMN] = stats_src[TARGET_COLUMN] * rate
+        stats_df = stats_src.describe().round(2).rename(
+            columns={**FRIENDLY_LABELS, TARGET_COLUMN: f&quot;Sale Price ({code})&quot;},
+            index={
+                &quot;count&quot;: &quot;Total Records&quot;,
+                &quot;mean&quot;: &quot;Average&quot;,
+                &quot;std&quot;: &quot;Std. Deviation&quot;,
+                &quot;min&quot;: &quot;Minimum&quot;,
+                &quot;25%&quot;: &quot;25th Percentile&quot;,
+                &quot;50%&quot;: &quot;Median (50%)&quot;,
+                &quot;75%&quot;: &quot;75th Percentile&quot;,
+                &quot;max&quot;: &quot;Maximum&quot;,
+            },
+        )
+        st.dataframe(stats_df.T, width=&quot;stretch&quot;)
 
     with tab2:
         st.subheader(&quot;Missing Values Across All 81 Columns&quot;)
@@ -1571,19 +1612,21 @@ def page_explore(df: pd.DataFrame, lang: str, region: str) -&gt; None:
             .mean()
             .sort_values(&quot;SalePriceLocal&quot;, ascending=True)
         )
+        neigh_avg[&quot;Neighborhood Name&quot;] = neigh_avg[&quot;Neighborhood&quot;].map(lambda c: NEIGHBORHOOD_NAMES.get(c, c))
         fig_neigh = px.bar(
-            neigh_avg, x=&quot;SalePriceLocal&quot;, y=&quot;Neighborhood&quot;, orientation=&quot;h&quot;,
-            labels={&quot;SalePriceLocal&quot;: f&quot;Average Price ({code})&quot;},
+            neigh_avg, x=&quot;SalePriceLocal&quot;, y=&quot;Neighborhood Name&quot;, orientation=&quot;h&quot;,
+            labels={&quot;SalePriceLocal&quot;: f&quot;Average Price ({code})&quot;, &quot;Neighborhood Name&quot;: &quot;Neighborhood&quot;},
             title=f&quot;Average House Price by Neighborhood ({code})&quot;,
             color=&quot;SalePriceLocal&quot;,
             color_continuous_scale=[&quot;#2E211D&quot;, MINT_ACCENT, LIGHT_GREEN],
         )
         fig_neigh.update_layout(height=600)
         st.plotly_chart(style_plotly(fig_neigh), width=&quot;stretch&quot;)
-        st.caption(&quot;Location strongly impacts value: NoRidge, NridgHt, and StoneBr lead the market.&quot;)
+        st.caption(&quot;Location strongly impacts value: Northridge, Northridge Heights, and Stone Brook lead the market.&quot;)
 
         st.subheader(&quot;7. Correlation Heatmap (Core Numerical Features)&quot;)
-        corr = df[NUMERIC_FEATURES + [TARGET_COLUMN]].corr().round(2)
+        corr_df = df[NUMERIC_FEATURES + [TARGET_COLUMN]].rename(columns=FRIENDLY_LABELS)
+        corr = corr_df.corr().round(2)
         fig_corr = px.imshow(
             corr, text_auto=True,
             color_continuous_scale=[&quot;#231916&quot;, &quot;#4B3630&quot;, MINT_ACCENT, LIGHT_GREEN],
@@ -1606,24 +1649,35 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
     neighborhoods = sorted(df[&quot;Neighborhood&quot;].dropna().unique().tolist())
     house_styles = sorted(df[&quot;HouseStyle&quot;].dropna().unique().tolist())
 
-    area_unit = st.segmented_control(
-        &quot;Area Measurement Unit (Living Area, Plot &amp; Basement)&quot;,
-        options=list(AREA_UNITS.keys()),
-        default=&quot;Gaj (Sq Yard)&quot;,
-        key=f&quot;{key_prefix}area_unit_ctrl&quot;,
-    )
-    if not area_unit:
-        area_unit = &quot;Gaj (Sq Yard)&quot;
+    u_col, m_col = st.columns([1.4, 1.2])
+    with u_col:
+        area_unit = st.segmented_control(
+            &quot;Area Measurement Unit (Living Area, Plot &amp; Basement)&quot;,
+            options=list(AREA_UNITS.keys()),
+            default=&quot;Gaj (Sq Yard)&quot;,
+            key=f&quot;{key_prefix}area_unit_ctrl&quot;,
+        )
+        if not area_unit:
+            area_unit = &quot;Gaj (Sq Yard)&quot;
+    with m_col:
+        model_choice = st.selectbox(
+            &quot;Prediction Model&quot;,
+            options=[
+                &quot;Random Forest (High Accuracy — R² 0.88)&quot;,
+                &quot;Decision Tree (Primary — R² 0.68)&quot;,
+            ],
+            index=0,
+            key=f&quot;{key_prefix}model_choice&quot;,
+        )
+
     unit_factor = float(AREA_UNITS[area_unit][&quot;to_sqft&quot;])
     unit_short = str(AREA_UNITS[area_unit][&quot;short&quot;])
 
-    liv_min = max(1, int(round(300 / unit_factor)))
-    liv_max = max(liv_min + 10, int(round(6000 / unit_factor)))
-    liv_def = min(liv_max, max(liv_min, int(round(1650 / unit_factor))))
+    liv_max = max(10, int(round(6000 / unit_factor)))
+    liv_def = min(liv_max, max(1, int(round(1650 / unit_factor))))
 
-    lot_min = max(1, int(round(1000 / unit_factor)))
-    lot_max = max(lot_min + 10, int(round(50000 / unit_factor)))
-    lot_def = min(lot_max, max(lot_min, int(round(9500 / unit_factor))))
+    lot_max = max(10, int(round(50000 / unit_factor)))
+    lot_def = min(lot_max, max(1, int(round(9500 / unit_factor))))
 
     bsmt_max = max(10, int(round(4000 / unit_factor)))
     bsmt_def = min(bsmt_max, int(round(950 / unit_factor)))
@@ -1633,28 +1687,32 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
         with c1:
             living_area_unit = st.slider(
                 f&quot;Living Area ({unit_short})&quot;,
-                min_value=liv_min,
+                min_value=0,
                 max_value=liv_max,
                 value=liv_def,
+                key=f&quot;{key_prefix}liv_{unit_short}&quot;,
                 help=f&quot;{FEATURE_DESCRIPTIONS[&#x27;GrLivArea&#x27;]} (1 {unit_short} = {unit_factor:g} sq ft)&quot;,
             )
             lot_area_unit = st.slider(
                 f&quot;Lot / Plot Area ({unit_short})&quot;,
-                min_value=lot_min,
+                min_value=0,
                 max_value=lot_max,
                 value=lot_def,
+                key=f&quot;{key_prefix}lot_{unit_short}&quot;,
                 help=f&quot;{FEATURE_DESCRIPTIONS[&#x27;LotArea&#x27;]} (1 {unit_short} = {unit_factor:g} sq ft)&quot;,
             )
             bedrooms = st.select_slider(
                 &quot;Bedrooms&quot;,
-                options=[1, 2, 3, 4, 5, 6, 7, 8],
+                options=[0, 1, 2, 3, 4, 5, 6, 7, 8],
                 value=3,
+                key=f&quot;{key_prefix}bed&quot;,
                 help=FEATURE_DESCRIPTIONS[&quot;BedroomAbvGr&quot;],
             )
             bathrooms = st.select_slider(
                 &quot;Full Bathrooms&quot;,
                 options=[0, 1, 2, 3, 4],
                 value=2,
+                key=f&quot;{key_prefix}bath&quot;,
                 help=FEATURE_DESCRIPTIONS[&quot;FullBath&quot;],
             )
 
@@ -1712,12 +1770,20 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
                 min_value=0,
                 max_value=bsmt_max,
                 value=bsmt_def,
+                key=f&quot;{key_prefix}bsmt_{unit_short}&quot;,
                 help=f&quot;{FEATURE_DESCRIPTIONS[&#x27;TotalBsmtSF&#x27;]} (1 {unit_short} = {unit_factor:g} sq ft)&quot;,
             )
 
         submitted = st.form_submit_button(t(lang, &quot;predict_btn&quot;), type=&quot;primary&quot;, width=&quot;stretch&quot;)
 
     if submitted:
+        if living_area_unit &lt;= 0 or lot_area_unit &lt;= 0 or (bedrooms == 0 and bathrooms == 0):
+            st.error(
+                &quot;Invalid property input: **Living Area**, **Lot / Plot Area**, and at least **1 Bedroom or Bathroom** &quot;
+                &quot;must be greater than zero to estimate a house price.&quot;
+            )
+            return
+
         gr_liv_area = int(round(living_area_unit * unit_factor))
         lot_area = int(round(lot_area_unit * unit_factor))
         total_bsmt_sf = int(round(bsmt_area_unit * unit_factor))
@@ -1740,8 +1806,14 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
             ]
         )
 
+        active_model = model
+        if model_choice.startswith(&quot;Random Forest&quot;):
+            rf_model = cached_rf_model()
+            if rf_model is not None:
+                active_model = rf_model
+
         try:
-            predicted_usd = float(model.predict(input_data)[0])
+            predicted_usd = float(active_model.predict(input_data)[0])
         except Exception as exc:
             st.error(f&quot;Prediction failed: {exc}&quot;)
             return
@@ -1790,11 +1862,21 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
         col_left, col_right = st.columns(2)
         with col_left:
             st.subheader(&quot;Entered Property Details&quot;)
-            display_df = input_data.T.rename(columns={0: &quot;Value&quot;})
-            display_df.loc[&quot;Living Area (Selected Unit)&quot;, &quot;Value&quot;] = f&quot;{living_area_unit} {unit_short}&quot;
-            display_df.loc[&quot;Lot Area (Selected Unit)&quot;, &quot;Value&quot;] = f&quot;{lot_area_unit} {unit_short}&quot;
-            display_df.index.name = &quot;Feature&quot;
-            st.dataframe(display_df, width=&quot;stretch&quot;)
+            readable_rows = [
+                {&quot;Property Feature&quot;: &quot;Living Area&quot;, &quot;Entered Value&quot;: f&quot;{living_area_unit} {unit_short} ({gr_liv_area:,} sq ft)&quot;},
+                {&quot;Property Feature&quot;: &quot;Plot / Lot Area&quot;, &quot;Entered Value&quot;: f&quot;{lot_area_unit} {unit_short} ({lot_area:,} sq ft)&quot;},
+                {&quot;Property Feature&quot;: &quot;Basement Area&quot;, &quot;Entered Value&quot;: f&quot;{bsmt_area_unit} {unit_short} ({total_bsmt_sf:,} sq ft)&quot;},
+                {&quot;Property Feature&quot;: &quot;Bedrooms&quot;, &quot;Entered Value&quot;: str(bedrooms)},
+                {&quot;Property Feature&quot;: &quot;Full Bathrooms&quot;, &quot;Entered Value&quot;: str(bathrooms)},
+                {&quot;Property Feature&quot;: &quot;Neighborhood&quot;, &quot;Entered Value&quot;: f&quot;{NEIGHBORHOOD_NAMES.get(neighborhood, neighborhood)} ({neighborhood})&quot;},
+                {&quot;Property Feature&quot;: &quot;Stories / Style&quot;, &quot;Entered Value&quot;: HOUSE_STYLE_NAMES.get(house_style, house_style)},
+                {&quot;Property Feature&quot;: &quot;Year Built&quot;, &quot;Entered Value&quot;: str(year_built)},
+                {&quot;Property Feature&quot;: &quot;Remodel Year&quot;, &quot;Entered Value&quot;: str(max(year_remod, year_built))},
+                {&quot;Property Feature&quot;: &quot;Garage Capacity&quot;, &quot;Entered Value&quot;: f&quot;{garage_cars} Car(s)&quot;},
+                {&quot;Property Feature&quot;: &quot;Build Quality&quot;, &quot;Entered Value&quot;: f&quot;{overall_qual} / 10&quot;},
+                {&quot;Property Feature&quot;: &quot;House Condition&quot;, &quot;Entered Value&quot;: f&quot;{overall_cond} / 10&quot;},
+            ]
+            st.dataframe(pd.DataFrame(readable_rows), width=&quot;stretch&quot;, hide_index=True)
 
         with col_right:
             st.subheader(f&quot;Market Context Comparison ({code})&quot;)
