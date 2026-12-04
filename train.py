@@ -1,4 +1,4 @@
-"""Main training entry point for HousePrice AI."""
+"""Main training entry point for HomiQ."""
 
 from __future__ import annotations
 

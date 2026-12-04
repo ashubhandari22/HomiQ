@@ -1,1 +1,1 @@
-"""Core modules for the HousePrice AI prediction system."""
+"""Core modules for the HomiQ prediction system."""

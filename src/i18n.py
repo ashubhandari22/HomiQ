@@ -1,4 +1,4 @@
-"""Internationalization (i18n) and State/Region Currency Configuration for HousePrice AI."""
+"""Internationalization (i18n) and State/Region Currency Configuration for HomiQ."""
 
 from __future__ import annotations
 
@@ -134,7 +134,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "predict_btn": "Predict House Price",
         "est_val": "Estimated Property Value",
         "perf_title": "Model Evaluation & Performance",
-        "about_title": "About HousePrice AI",
+        "about_title": "About HomiQ",
     },
     "hi": {
         "brand_sub": "सार्वजनिक रियल एस्टेट मूल्यांकन प्लेटफ़ॉर्म",
@@ -167,7 +167,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "predict_btn": "कीमत का अनुमान लगाएं",
         "est_val": "अनुमानित प्रॉपर्टी मूल्य",
         "perf_title": "मॉडल मूल्यांकन और प्रदर्शन",
-        "about_title": "HousePrice AI के बारे में",
+        "about_title": "HomiQ के बारे में",
     },
     "mr": {
         "brand_sub": "सार्वजनिक रिअल इस्टेट मूल्यमापन प्लॅटफॉर्म",
@@ -200,7 +200,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "predict_btn": "किंमत अंदाज पहा",
         "est_val": "अंदाजित मालमत्ता मूल्य",
         "perf_title": "मॉडेल मूल्यमापन आणि कामगिरी",
-        "about_title": "HousePrice AI बद्दल",
+        "about_title": "HomiQ बद्दल",
     },
     "ta": {
         "brand_sub": "பொது ரியல் எஸ்டேட் மதிப்பீட்டு தளம்",
@@ -233,7 +233,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "predict_btn": "விலை கணிக்கவும்",
         "est_val": "மதிப்பிடப்பட்ட சொத்து மதிப்பு",
         "perf_title": "மாதிரி மதிப்பீடு & செயல்திறன்",
-        "about_title": "HousePrice AI பற்றி",
+        "about_title": "HomiQ பற்றி",
     },
     "te": {
         "brand_sub": "పబ్లిక్ రియల్ ఎస్టేట్ వాల్యుయేషన్ ప్లాట్‌ఫారమ్",
@@ -266,7 +266,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "predict_btn": "ధరను అంచనా వేయండి",
         "est_val": "అంచనా ఆస్తి విలువ",
         "perf_title": "మోడల్ పనితీరు & మూల్యాంకనం",
-        "about_title": "HousePrice AI గురించి",
+        "about_title": "HomiQ గురించి",
     },
     "kn": {
         "brand_sub": "ಸಾರ್ವಜನಿಕ ರಿಯಲ್ ಎಸ್ಟೇಟ್ ಮೌಲ್ಯಮಾಪನ ವೇದಿಕೆ",
@@ -299,7 +299,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "predict_btn": "ಬೆಲೆ ಅಂದಾಜು ಮಾಡಿ",
         "est_val": "ಅಂದಾಜು ಆಸ್ತಿ ಮೌಲ್ಯ",
         "perf_title": "ಮಾದರಿ ಮೌಲ್ಯಮಾಪನ ಮತ್ತು ಕಾರ್ಯಕ್ಷಮತೆ",
-        "about_title": "HousePrice AI ಬಗ್ಗೆ",
+        "about_title": "HomiQ ಬಗ್ಗೆ",
     },
     "gu": {
         "brand_sub": "પબ્લિક રિયલ એસ્ટેટ મૂલ્યાંકન પ્લેટફોર્મ",
@@ -332,7 +332,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "predict_btn": "કિંમત અંદાજ જુઓ",
         "est_val": "અંદાજિત પ્રોપર્ટી મૂલ્ય",
         "perf_title": "મોડેલ મૂલ્યાંકન અને પ્રદર્શન",
-        "about_title": "HousePrice AI વિશે",
+        "about_title": "HomiQ વિશે",
     },
     "bn": {
         "brand_sub": "পাবলিক রিয়েল এস্টেট মূল্যায়ন প্ল্যাটফর্ম",
@@ -365,7 +365,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "predict_btn": "দাম অনুমান করুন",
         "est_val": "অনুমানিত সম্পত্তির মূল্য",
         "perf_title": "মডেল মূল্যায়ন ও পারফরম্যান্স",
-        "about_title": "HousePrice AI সম্পর্কে",
+        "about_title": "HomiQ সম্পর্কে",
     },
 }
 

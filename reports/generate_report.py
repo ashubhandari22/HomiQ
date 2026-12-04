@@ -292,7 +292,7 @@ def build_html(df: pd.DataFrame, report: dict, charts: dict[str, Path]) -> str:
 <div class="cover">
   <div class="tag">L&amp;T EduTech Project Submission</div>
   <h1>Predicting House Prices Based on Features Using Machine Learning</h1>
-  <h2>HousePrice AI — End-to-End Decision Tree Regression &amp; Streamlit Deployment</h2>
+  <h2>HomiQ — End-to-End Decision Tree Regression &amp; Streamlit Deployment</h2>
   <div class="meta-box">
     <p><strong>Dataset:</strong> Ames Housing Dataset (1,460 records, 81 columns)</p>
     <p><strong>Primary Algorithm:</strong> Decision Tree Regression (<code>DecisionTreeRegressor</code> + 5-Fold <code>GridSearchCV</code>)</p>
@@ -384,7 +384,7 @@ def build_html(df: pd.DataFrame, report: dict, charts: dict[str, Path]) -> str:
   <div class="caption"><strong>Insight 8:</strong> Model benchmark comparing Decision Tree, Linear Regression, and Random Forest on R² and RMSE.</div>
 </div>
 
-<h2>7. Deployment (HousePrice AI Web Application)</h2>
+<h2>7. Deployment (HomiQ Web Application)</h2>
 <p>
   The complete fitted pipeline is persisted via <code>joblib.dump()</code> to <code>models/house_price_model.pkl</code> and served in a
   multi-page <strong>Streamlit</strong> application (<code>app.py</code>) featuring:

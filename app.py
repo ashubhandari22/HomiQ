@@ -1,4 +1,4 @@
-"""HousePrice AI – Public Smart Property Price Predictor (Streamlit Application)."""
+"""HomiQ – Public Smart Property Price Predictor (Streamlit Application)."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ SVG_ICONS = {
 }
 
 st.set_page_config(
-    page_title="HousePrice AI – Public Property Valuation Platform",
+    page_title="HomiQ – Public Property Valuation Platform",
     page_icon="🏠",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -489,7 +489,7 @@ def render_top_navbar() -> tuple[str, str, str]:
             <div class="navbar-brand">
                 <div class="brand-icon">{SVG_ICONS['home']}</div>
                 <div>
-                    <div class="navbar-title">HousePrice <span>AI</span></div>
+                    <div class="navbar-title">Hom<span>iQ</span></div>
                     <div class="navbar-sub">{t(lang, 'brand_sub')}</div>
                 </div>
             </div>
@@ -1176,7 +1176,7 @@ def page_about(lang: str, region: str) -> None:
     st.markdown(
         f"""
         ### Public Real-Estate Valuation Platform
-        **HousePrice AI** is an open, interactive Machine Learning web application designed to estimate residential
+        **HomiQ** is an open, interactive Machine Learning web application designed to estimate residential
         property prices from structural and location features using the **Ames Housing Dataset** (1,460 verified
         property sales).
 
@@ -1222,7 +1222,7 @@ def main() -> None:
         page_about(lang, region)
 
     st.markdown(
-        f'<div class="app-footer">HousePrice AI • Ames Housing Dataset (1,460 Records) • Decision Tree Regression • {region} ({LANGUAGES[lang]})</div>',
+        f'<div class="app-footer">HomiQ • Ames Housing Dataset (1,460 Records) • Decision Tree Regression • {region} ({LANGUAGES[lang]})</div>',
         unsafe_allow_html=True,
     )
 

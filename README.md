@@ -1,11 +1,11 @@
 # Predicting House Prices Based on Features Using Machine Learning
 
-**HousePrice AI – Smart Property Price Predictor** is an end-to-end Machine Learning web application that estimates residential property sale prices from key structural and neighborhood attributes using **Decision Tree Regression** and **Streamlit**.
+**HomiQ – Smart Property Price Predictor** is an end-to-end Machine Learning web application that estimates residential property sale prices from key structural and neighborhood attributes using **Decision Tree Regression** and **Streamlit**.
 
 ---
 
 ## 1. Introduction
-Accurate property valuation is critical for buyers, sellers, real estate agents, and mortgage lenders. Traditional appraisals rely heavily on manual comparisons and subjective judgment. **HousePrice AI** applies supervised Machine Learning to historical property sales data to deliver fast, transparent, and data-driven price estimates.
+Accurate property valuation is critical for buyers, sellers, real estate agents, and mortgage lenders. Traditional appraisals rely heavily on manual comparisons and subjective judgment. **HomiQ** applies supervised Machine Learning to historical property sales data to deliver fast, transparent, and data-driven price estimates.
 
 ## 2. Problem Statement
 Given a property's physical characteristics (living area, bedrooms, bathrooms, basement area, garage capacity, overall quality, year built) and location (`Neighborhood`), predict its fair market selling price (`SalePrice`) in USD.
