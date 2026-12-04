@@ -49,6 +49,22 @@ AREA_UNITS: dict[str, dict[str, float | str]] = {
     "Marla": {"to_sqft": 272.25, "short": "Marla"},
 }
 
+FRIENDLY_LABELS: dict[str, str] = {
+    "GrLivArea": "Living Area (sq ft)",
+    "LotArea": "Plot / Lot Area (sq ft)",
+    "BedroomAbvGr": "Bedrooms",
+    "FullBath": "Full Bathrooms",
+    "YearBuilt": "Year Built",
+    "YearRemodAdd": "Remodel Year",
+    "GarageCars": "Garage Capacity (Cars)",
+    "OverallQual": "Build Quality (1–10)",
+    "OverallCond": "House Condition (1–10)",
+    "TotalBsmtSF": "Basement Area (sq ft)",
+    "Neighborhood": "Neighborhood",
+    "HouseStyle": "Stories / House Style",
+    "SalePrice": "Sale Price",
+}
+
 NAV_PAGES = [
     ("Home Dashboard", "nav_home"),
     ("Explore Dataset", "nav_explore"),
@@ -644,7 +660,7 @@ def page_home(df: pd.DataFrame, report: dict, lang: str, region: str) -> None:
     with c2:
         st.markdown(f"#### {t(lang, 'core_features')}")
         feat_df = pd.DataFrame(
-            [{"Feature": col, "Description": FEATURE_DESCRIPTIONS[col]} for col in FEATURE_COLUMNS]
+            [{"Feature": FRIENDLY_LABELS.get(col, col), "Description": FEATURE_DESCRIPTIONS[col]} for col in FEATURE_COLUMNS]
         )
         st.dataframe(feat_df, width="stretch", hide_index=True)
 
@@ -736,11 +752,35 @@ def page_explore(df: pd.DataFrame, lang: str, region: str) -> None:
     tab1, tab2, tab3 = st.tabs(["Dataset Preview & Stats", "Missing Value Analysis", "Interactive EDA Charts"])
 
     with tab1:
-        st.subheader("First 15 Records")
-        st.dataframe(df.head(15), width="stretch")
+        st.subheader("Property Sales Records (Readable View)")
+        show_raw = st.toggle("Show all 81 raw dataset columns", value=False, key="explore_show_raw")
+        if show_raw:
+            st.dataframe(df.head(20), width="stretch")
+        else:
+            readable_df = df[FEATURE_COLUMNS + [TARGET_COLUMN]].head(20).copy()
+            readable_df["Neighborhood"] = readable_df["Neighborhood"].map(lambda c: NEIGHBORHOOD_NAMES.get(c, c))
+            readable_df["HouseStyle"] = readable_df["HouseStyle"].map(lambda s: HOUSE_STYLE_NAMES.get(s, s))
+            readable_df[TARGET_COLUMN] = readable_df[TARGET_COLUMN].map(lambda p: format_currency(float(p), region))
+            readable_df = readable_df.rename(columns={**FRIENDLY_LABELS, TARGET_COLUMN: f"Sale Price ({code})"})
+            st.dataframe(readable_df, width="stretch", hide_index=True)
 
-        st.subheader("Statistical Summary (Numerical Features)")
-        st.dataframe(df[NUMERIC_FEATURES + [TARGET_COLUMN]].describe().round(2), width="stretch")
+        st.subheader(f"Statistical Summary (Prices in {code})")
+        stats_src = df[NUMERIC_FEATURES + [TARGET_COLUMN]].copy()
+        stats_src[TARGET_COLUMN] = stats_src[TARGET_COLUMN] * rate
+        stats_df = stats_src.describe().round(2).rename(
+            columns={**FRIENDLY_LABELS, TARGET_COLUMN: f"Sale Price ({code})"},
+            index={
+                "count": "Total Records",
+                "mean": "Average",
+                "std": "Std. Deviation",
+                "min": "Minimum",
+                "25%": "25th Percentile",
+                "50%": "Median (50%)",
+                "75%": "75th Percentile",
+                "max": "Maximum",
+            },
+        )
+        st.dataframe(stats_df.T, width="stretch")
 
     with tab2:
         st.subheader("Missing Values Across All 81 Columns")
@@ -829,19 +869,21 @@ def page_explore(df: pd.DataFrame, lang: str, region: str) -> None:
             .mean()
             .sort_values("SalePriceLocal", ascending=True)
         )
+        neigh_avg["Neighborhood Name"] = neigh_avg["Neighborhood"].map(lambda c: NEIGHBORHOOD_NAMES.get(c, c))
         fig_neigh = px.bar(
-            neigh_avg, x="SalePriceLocal", y="Neighborhood", orientation="h",
-            labels={"SalePriceLocal": f"Average Price ({code})"},
+            neigh_avg, x="SalePriceLocal", y="Neighborhood Name", orientation="h",
+            labels={"SalePriceLocal": f"Average Price ({code})", "Neighborhood Name": "Neighborhood"},
             title=f"Average House Price by Neighborhood ({code})",
             color="SalePriceLocal",
             color_continuous_scale=["#2E211D", MINT_ACCENT, LIGHT_GREEN],
         )
         fig_neigh.update_layout(height=600)
         st.plotly_chart(style_plotly(fig_neigh), width="stretch")
-        st.caption("Location strongly impacts value: NoRidge, NridgHt, and StoneBr lead the market.")
+        st.caption("Location strongly impacts value: Northridge, Northridge Heights, and Stone Brook lead the market.")
 
         st.subheader("7. Correlation Heatmap (Core Numerical Features)")
-        corr = df[NUMERIC_FEATURES + [TARGET_COLUMN]].corr().round(2)
+        corr_df = df[NUMERIC_FEATURES + [TARGET_COLUMN]].rename(columns=FRIENDLY_LABELS)
+        corr = corr_df.corr().round(2)
         fig_corr = px.imshow(
             corr, text_auto=True,
             color_continuous_scale=["#231916", "#4B3630", MINT_ACCENT, LIGHT_GREEN],
@@ -1077,11 +1119,21 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
         col_left, col_right = st.columns(2)
         with col_left:
             st.subheader("Entered Property Details")
-            display_df = input_data.T.rename(columns={0: "Value"})
-            display_df.loc["Living Area (Selected Unit)", "Value"] = f"{living_area_unit} {unit_short}"
-            display_df.loc["Lot Area (Selected Unit)", "Value"] = f"{lot_area_unit} {unit_short}"
-            display_df.index.name = "Feature"
-            st.dataframe(display_df, width="stretch")
+            readable_rows = [
+                {"Property Feature": "Living Area", "Entered Value": f"{living_area_unit} {unit_short} ({gr_liv_area:,} sq ft)"},
+                {"Property Feature": "Plot / Lot Area", "Entered Value": f"{lot_area_unit} {unit_short} ({lot_area:,} sq ft)"},
+                {"Property Feature": "Basement Area", "Entered Value": f"{bsmt_area_unit} {unit_short} ({total_bsmt_sf:,} sq ft)"},
+                {"Property Feature": "Bedrooms", "Entered Value": str(bedrooms)},
+                {"Property Feature": "Full Bathrooms", "Entered Value": str(bathrooms)},
+                {"Property Feature": "Neighborhood", "Entered Value": f"{NEIGHBORHOOD_NAMES.get(neighborhood, neighborhood)} ({neighborhood})"},
+                {"Property Feature": "Stories / Style", "Entered Value": HOUSE_STYLE_NAMES.get(house_style, house_style)},
+                {"Property Feature": "Year Built", "Entered Value": str(year_built)},
+                {"Property Feature": "Remodel Year", "Entered Value": str(max(year_remod, year_built))},
+                {"Property Feature": "Garage Capacity", "Entered Value": f"{garage_cars} Car(s)"},
+                {"Property Feature": "Build Quality", "Entered Value": f"{overall_qual} / 10"},
+                {"Property Feature": "House Condition", "Entered Value": f"{overall_cond} / 10"},
+            ]
+            st.dataframe(pd.DataFrame(readable_rows), width="stretch", hide_index=True)
 
         with col_right:
             st.subheader(f"Market Context Comparison ({code})")
