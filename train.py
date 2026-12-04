@@ -79,7 +79,11 @@ def main() -> None:
 
     print("\n7. Saving trained pipeline and evaluation report...")
     save_artifacts(best_dt_pipeline, report, MODEL_PATH, REPORT_PATH)
+    import joblib
+    rf_path = BASE_DIR / "models" / "rf_model.pkl"
+    joblib.dump(comparison_models["Random Forest"], rf_path)
     print(f"   Saved model pipeline -> {MODEL_PATH}")
+    print(f"   Saved Random Forest pipeline -> {rf_path}")
     print(f"   Saved evaluation report -> {REPORT_PATH}")
 
 

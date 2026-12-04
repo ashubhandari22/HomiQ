@@ -28,6 +28,7 @@ from src.preprocessing import (
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "housing.csv"
 MODEL_PATH = BASE_DIR / "models" / "house_price_model.pkl"
+RF_MODEL_PATH = BASE_DIR / "models" / "rf_model.pkl"
 REPORT_PATH = BASE_DIR / "models" / "evaluation_report.json"
 LOGO_PATH = BASE_DIR / "assets" / "project_logo.png"
 
@@ -426,12 +427,20 @@ def cached_dataset() -> pd.DataFrame:
 
 @st.cache_resource
 def cached_model():
-    """Load the persisted Joblib pipeline without retraining."""
+    """Load the persisted Decision Tree Joblib pipeline without retraining."""
     if not MODEL_PATH.exists():
         raise FileNotFoundError(
             f"Trained model not found at '{MODEL_PATH}'. Run 'python train.py' first."
         )
     return joblib.load(MODEL_PATH)
+
+
+@st.cache_resource
+def cached_rf_model():
+    """Load the persisted Random Forest Joblib pipeline if available."""
+    if RF_MODEL_PATH.exists():
+        return joblib.load(RF_MODEL_PATH)
+    return None
 
 
 @st.cache_data
@@ -855,24 +864,35 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
     neighborhoods = sorted(df["Neighborhood"].dropna().unique().tolist())
     house_styles = sorted(df["HouseStyle"].dropna().unique().tolist())
 
-    area_unit = st.segmented_control(
-        "Area Measurement Unit (Living Area, Plot & Basement)",
-        options=list(AREA_UNITS.keys()),
-        default="Gaj (Sq Yard)",
-        key=f"{key_prefix}area_unit_ctrl",
-    )
-    if not area_unit:
-        area_unit = "Gaj (Sq Yard)"
+    u_col, m_col = st.columns([1.4, 1.2])
+    with u_col:
+        area_unit = st.segmented_control(
+            "Area Measurement Unit (Living Area, Plot & Basement)",
+            options=list(AREA_UNITS.keys()),
+            default="Gaj (Sq Yard)",
+            key=f"{key_prefix}area_unit_ctrl",
+        )
+        if not area_unit:
+            area_unit = "Gaj (Sq Yard)"
+    with m_col:
+        model_choice = st.selectbox(
+            "Prediction Model",
+            options=[
+                "Random Forest (High Accuracy — R² 0.88)",
+                "Decision Tree (Primary — R² 0.68)",
+            ],
+            index=0,
+            key=f"{key_prefix}model_choice",
+        )
+
     unit_factor = float(AREA_UNITS[area_unit]["to_sqft"])
     unit_short = str(AREA_UNITS[area_unit]["short"])
 
-    liv_min = max(1, int(round(300 / unit_factor)))
-    liv_max = max(liv_min + 10, int(round(6000 / unit_factor)))
-    liv_def = min(liv_max, max(liv_min, int(round(1650 / unit_factor))))
+    liv_max = max(10, int(round(6000 / unit_factor)))
+    liv_def = min(liv_max, max(1, int(round(1650 / unit_factor))))
 
-    lot_min = max(1, int(round(1000 / unit_factor)))
-    lot_max = max(lot_min + 10, int(round(50000 / unit_factor)))
-    lot_def = min(lot_max, max(lot_min, int(round(9500 / unit_factor))))
+    lot_max = max(10, int(round(50000 / unit_factor)))
+    lot_def = min(lot_max, max(1, int(round(9500 / unit_factor))))
 
     bsmt_max = max(10, int(round(4000 / unit_factor)))
     bsmt_def = min(bsmt_max, int(round(950 / unit_factor)))
@@ -882,28 +902,32 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
         with c1:
             living_area_unit = st.slider(
                 f"Living Area ({unit_short})",
-                min_value=liv_min,
+                min_value=0,
                 max_value=liv_max,
                 value=liv_def,
+                key=f"{key_prefix}liv_{unit_short}",
                 help=f"{FEATURE_DESCRIPTIONS['GrLivArea']} (1 {unit_short} = {unit_factor:g} sq ft)",
             )
             lot_area_unit = st.slider(
                 f"Lot / Plot Area ({unit_short})",
-                min_value=lot_min,
+                min_value=0,
                 max_value=lot_max,
                 value=lot_def,
+                key=f"{key_prefix}lot_{unit_short}",
                 help=f"{FEATURE_DESCRIPTIONS['LotArea']} (1 {unit_short} = {unit_factor:g} sq ft)",
             )
             bedrooms = st.select_slider(
                 "Bedrooms",
-                options=[1, 2, 3, 4, 5, 6, 7, 8],
+                options=[0, 1, 2, 3, 4, 5, 6, 7, 8],
                 value=3,
+                key=f"{key_prefix}bed",
                 help=FEATURE_DESCRIPTIONS["BedroomAbvGr"],
             )
             bathrooms = st.select_slider(
                 "Full Bathrooms",
                 options=[0, 1, 2, 3, 4],
                 value=2,
+                key=f"{key_prefix}bath",
                 help=FEATURE_DESCRIPTIONS["FullBath"],
             )
 
@@ -961,12 +985,20 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
                 min_value=0,
                 max_value=bsmt_max,
                 value=bsmt_def,
+                key=f"{key_prefix}bsmt_{unit_short}",
                 help=f"{FEATURE_DESCRIPTIONS['TotalBsmtSF']} (1 {unit_short} = {unit_factor:g} sq ft)",
             )
 
         submitted = st.form_submit_button(t(lang, "predict_btn"), type="primary", width="stretch")
 
     if submitted:
+        if living_area_unit <= 0 or lot_area_unit <= 0 or (bedrooms == 0 and bathrooms == 0):
+            st.error(
+                "Invalid property input: **Living Area**, **Lot / Plot Area**, and at least **1 Bedroom or Bathroom** "
+                "must be greater than zero to estimate a house price."
+            )
+            return
+
         gr_liv_area = int(round(living_area_unit * unit_factor))
         lot_area = int(round(lot_area_unit * unit_factor))
         total_bsmt_sf = int(round(bsmt_area_unit * unit_factor))
@@ -989,8 +1021,14 @@ def page_predict(df: pd.DataFrame, model, report: dict, lang: str, region: str, 
             ]
         )
 
+        active_model = model
+        if model_choice.startswith("Random Forest"):
+            rf_model = cached_rf_model()
+            if rf_model is not None:
+                active_model = rf_model
+
         try:
-            predicted_usd = float(model.predict(input_data)[0])
+            predicted_usd = float(active_model.predict(input_data)[0])
         except Exception as exc:
             st.error(f"Prediction failed: {exc}")
             return
