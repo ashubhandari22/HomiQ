@@ -462,21 +462,13 @@ def render_metric_card(label: str, value: str, icon_key: str = "activity") -> No
 
 
 def render_top_navbar() -> tuple[str, str, str]:
-    """Render brand strip, state/currency & language selectors, and full-width navigation."""
+    """Render brand strip, independent state/currency & language selectors, and full-width navigation."""
     if "active_page" not in st.session_state:
         st.session_state.active_page = "Home Dashboard"
     if "region" not in st.session_state:
         st.session_state.region = "India — Maharashtra (INR ₹)"
     if "lang" not in st.session_state:
         st.session_state.lang = "en"
-
-    def on_region_change() -> None:
-        selected = st.session_state.region_select
-        st.session_state.region = selected
-        st.session_state.lang = REGION_PRESETS[selected]["default_lang"]
-
-    def on_lang_change() -> None:
-        st.session_state.lang = st.session_state.lang_select
 
     lang = st.session_state.lang
     region_list = list(REGION_PRESETS.keys())
@@ -497,21 +489,17 @@ def render_top_navbar() -> tuple[str, str, str]:
             unsafe_allow_html=True,
         )
     with reg_col:
-        st.selectbox(
+        region = st.selectbox(
             t(lang, "region_label"),
             options=region_list,
-            index=region_list.index(st.session_state.region),
-            key="region_select",
-            on_change=on_region_change,
+            key="region",
         )
     with lang_col:
-        st.selectbox(
+        lang = st.selectbox(
             t(lang, "lang_label"),
             options=lang_keys,
-            index=lang_keys.index(st.session_state.lang),
             format_func=lambda k: LANGUAGES[k],
-            key="lang_select",
-            on_change=on_lang_change,
+            key="lang",
         )
 
     nav_cols = st.columns(len(NAV_PAGES), gap="small")
@@ -527,7 +515,7 @@ def render_top_navbar() -> tuple[str, str, str]:
             st.rerun()
 
     st.divider()
-    return st.session_state.active_page, st.session_state.lang, st.session_state.region
+    return st.session_state.active_page, lang, region
 
 
 def page_home(df: pd.DataFrame, report: dict, lang: str, region: str) -> None:
