@@ -113,7 +113,7 @@
 <div class="cover">
   <div class="tag">L&amp;T EduTech Project Submission</div>
   <h1>Predicting House Prices Based on Features Using Machine Learning</h1>
-  <h2>HousePrice AI — End-to-End Decision Tree Regression &amp; Streamlit Deployment</h2>
+  <h2>HomiQ — End-to-End Decision Tree Regression &amp; Streamlit Deployment</h2>
   <div class="meta-box">
     <p><strong>Dataset:</strong> Ames Housing Dataset (1,460 records, 81 columns)</p>
     <p><strong>Primary Algorithm:</strong> Decision Tree Regression (<code>DecisionTreeRegressor</code> + 5-Fold <code>GridSearchCV</code>)</p>
@@ -205,7 +205,7 @@
   <div class="caption"><strong>Insight 8:</strong> Model benchmark comparing Decision Tree, Linear Regression, and Random Forest on R² and RMSE.</div>
 </div>
 
-<h2>7. Deployment (HousePrice AI Web Application)</h2>
+<h2>7. Deployment (HomiQ Web Application)</h2>
 <p>
   The complete fitted pipeline is persisted via <code>joblib.dump()</code> to <code>models/house_price_model.pkl</code> and served in a
   multi-page <strong>Streamlit</strong> application (<code>app.py</code>) featuring:
@@ -650,7 +650,7 @@ def extract_feature_importance(pipeline: Pipeline, top_n: int = 15) -&gt; pd.Dat
         .reset_index(drop=True)
     )
     return importance_df
-</code></pre><h3>File: <code>train.py</code></h3><pre><code>&quot;&quot;&quot;Main training entry point for HousePrice AI.&quot;&quot;&quot;
+</code></pre><h3>File: <code>train.py</code></h3><pre><code>&quot;&quot;&quot;Main training entry point for HomiQ.&quot;&quot;&quot;
 
 from __future__ import annotations
 
@@ -737,7 +737,7 @@ def main() -&gt; None:
 
 if __name__ == &quot;__main__&quot;:
     main()
-</code></pre><h3>File: <code>app.py</code></h3><pre><code>&quot;&quot;&quot;HousePrice AI – Public Smart Property Price Predictor (Streamlit Application).&quot;&quot;&quot;
+</code></pre><h3>File: <code>app.py</code></h3><pre><code>&quot;&quot;&quot;HomiQ – Public Smart Property Price Predictor (Streamlit Application).&quot;&quot;&quot;
 
 from __future__ import annotations
 
@@ -804,7 +804,7 @@ SVG_ICONS = {
 }
 
 st.set_page_config(
-    page_title=&quot;HousePrice AI – Public Property Valuation Platform&quot;,
+    page_title=&quot;HomiQ – Public Property Valuation Platform&quot;,
     page_icon=&quot;🏠&quot;,
     layout=&quot;wide&quot;,
     initial_sidebar_state=&quot;collapsed&quot;,
@@ -1228,7 +1228,7 @@ def render_top_navbar() -&gt; tuple[str, str, str]:
             &lt;div class=&quot;navbar-brand&quot;&gt;
                 &lt;div class=&quot;brand-icon&quot;&gt;{SVG_ICONS[&#x27;home&#x27;]}&lt;/div&gt;
                 &lt;div&gt;
-                    &lt;div class=&quot;navbar-title&quot;&gt;HousePrice &lt;span&gt;AI&lt;/span&gt;&lt;/div&gt;
+                    &lt;div class=&quot;navbar-title&quot;&gt;Hom&lt;span&gt;iQ&lt;/span&gt;&lt;/div&gt;
                     &lt;div class=&quot;navbar-sub&quot;&gt;{t(lang, &#x27;brand_sub&#x27;)}&lt;/div&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
@@ -1915,7 +1915,7 @@ def page_about(lang: str, region: str) -&gt; None:
     st.markdown(
         f&quot;&quot;&quot;
         ### Public Real-Estate Valuation Platform
-        **HousePrice AI** is an open, interactive Machine Learning web application designed to estimate residential
+        **HomiQ** is an open, interactive Machine Learning web application designed to estimate residential
         property prices from structural and location features using the **Ames Housing Dataset** (1,460 verified
         property sales).
 
@@ -1961,7 +1961,7 @@ def main() -&gt; None:
         page_about(lang, region)
 
     st.markdown(
-        f&#x27;&lt;div class=&quot;app-footer&quot;&gt;HousePrice AI • Ames Housing Dataset (1,460 Records) • Decision Tree Regression • {region} ({LANGUAGES[lang]})&lt;/div&gt;&#x27;,
+        f&#x27;&lt;div class=&quot;app-footer&quot;&gt;HomiQ • Ames Housing Dataset (1,460 Records) • Decision Tree Regression • {region} ({LANGUAGES[lang]})&lt;/div&gt;&#x27;,
         unsafe_allow_html=True,
     )
 
