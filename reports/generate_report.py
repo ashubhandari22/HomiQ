@@ -1,4 +1,4 @@
-"""Generate charts, HTML report, and PDF for L&T EduTech project submission."""
+"""Generate HomiQ charts and HTML report for L&T EduTech project submission."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ DATA_PATH = BASE_DIR / "data" / "housing.csv"
 REPORT_JSON = BASE_DIR / "models" / "evaluation_report.json"
 OUT_DIR = BASE_DIR / "reports"
 CHARTS_DIR = OUT_DIR / "charts"
-HTML_PATH = OUT_DIR / "HousePrice_Prediction_Report.html"
+HTML_PATH = OUT_DIR / "HomiQ_Report.html"
 
 
 def encode_image_b64(img_path: Path) -> str:
@@ -181,7 +181,7 @@ def build_html(df: pd.DataFrame, report: dict, charts: dict[str, Path]) -> str:
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>House Price Prediction Project Report - L&T EduTech</title>
+<title>HomiQ — House Price Prediction Project Report (L&amp;T EduTech)</title>
 <style>
   @page {{
     size: A4;
@@ -291,8 +291,8 @@ def build_html(df: pd.DataFrame, report: dict, charts: dict[str, Path]) -> str:
 
 <div class="cover">
   <div class="tag">L&amp;T EduTech Project Submission</div>
-  <h1>Predicting House Prices Based on Features Using Machine Learning</h1>
-  <h2>HomiQ — End-to-End Decision Tree Regression &amp; Streamlit Deployment</h2>
+  <h1>HomiQ: Predicting House Prices Based on Features Using Machine Learning</h1>
+  <h2>End-to-End Decision Tree Regression &amp; Streamlit Deployment</h2>
   <div class="meta-box">
     <p><strong>Dataset:</strong> Ames Housing Dataset (1,460 records, 81 columns)</p>
     <p><strong>Primary Algorithm:</strong> Decision Tree Regression (<code>DecisionTreeRegressor</code> + 5-Fold <code>GridSearchCV</code>)</p>
