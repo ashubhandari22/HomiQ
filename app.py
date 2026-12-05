@@ -30,6 +30,7 @@ DATA_PATH = BASE_DIR / "data" / "housing.csv"
 MODEL_PATH = BASE_DIR / "models" / "house_price_model.pkl"
 RF_MODEL_PATH = BASE_DIR / "models" / "rf_model.pkl"
 REPORT_PATH = BASE_DIR / "models" / "evaluation_report.json"
+PDF_REPORT_PATH = BASE_DIR / "HomiQ_LT_EduTech_Report.pdf"
 LOGO_PATH = BASE_DIR / "assets" / "project_logo.png"
 
 LIGHT_GREEN = "#E06D53"
@@ -590,7 +591,7 @@ def page_home(df: pd.DataFrame, report: dict, lang: str, region: str) -> None:
         )
 
     st.write("")
-    cta1, cta2, cta3 = st.columns([2, 2, 4])
+    cta1, cta2, cta3 = st.columns([2, 2, 2])
     with cta1:
         if st.button(t(lang, "cta_predict"), key="hero_cta_predict", type="primary", width="stretch"):
             st.session_state.active_page = "House Price Prediction"
@@ -599,6 +600,16 @@ def page_home(df: pd.DataFrame, report: dict, lang: str, region: str) -> None:
         if st.button(t(lang, "cta_explore"), key="hero_cta_explore", type="secondary", width="stretch"):
             st.session_state.active_page = "Explore Dataset"
             st.rerun()
+    with cta3:
+        if PDF_REPORT_PATH.exists():
+            st.download_button(
+                label="Download Report (PDF)",
+                data=PDF_REPORT_PATH.read_bytes(),
+                file_name="HomiQ_LT_EduTech_Report.pdf",
+                mime="application/pdf",
+                key="hero_download_pdf",
+                width="stretch",
+            )
 
     st.write("")
     metrics = report["primary_metrics"]
