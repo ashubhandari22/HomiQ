@@ -515,17 +515,27 @@ def render_top_navbar() -> tuple[str, str, str]:
             unsafe_allow_html=True,
         )
     with reg_col:
+        st.markdown(
+            f'<div style="font-size:0.85rem;color:{TEXT_MUTED};margin-bottom:0.25rem;">{t(lang, "region_label")}</div>',
+            unsafe_allow_html=True,
+        )
         region = st.selectbox(
-            t(lang, "region_label"),
+            "State / Region & Currency",
             options=region_list,
             key="region",
+            label_visibility="collapsed",
         )
     with lang_col:
+        st.markdown(
+            f'<div style="font-size:0.85rem;color:{TEXT_MUTED};margin-bottom:0.25rem;">{t(lang, "lang_label")}</div>',
+            unsafe_allow_html=True,
+        )
         lang = st.selectbox(
-            t(lang, "lang_label"),
+            "Language",
             options=lang_keys,
             format_func=lambda k: LANGUAGES[k],
             key="lang",
+            label_visibility="collapsed",
         )
 
     nav_cols = st.columns(len(NAV_PAGES), gap="small")
@@ -683,7 +693,7 @@ def page_home(df: pd.DataFrame, report: dict, lang: str, region: str) -> None:
             "State / Region": r_name,
             "Currency": f"{r_cfg['currency_code']} ({r_cfg['symbol'].strip()})",
             "Rate (per 1 USD)": f"{r_cfg['symbol']}{r_cfg['rate']:.2f}",
-            "Regional Language": LANGUAGES[r_cfg["default_lang"]],
+            "Regional Language": LANGUAGES[r_cfg.get("regional_lang", r_cfg["default_lang"])],
             "Sample Median Price": format_currency(median_usd, r_name),
         }
         for r_name, r_cfg in REGION_PRESETS.items()

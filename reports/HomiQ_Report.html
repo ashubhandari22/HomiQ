@@ -883,49 +883,56 @@ REGION_PRESETS: dict[str, dict[str, Any]] = {
         &quot;currency_code&quot;: &quot;INR&quot;,
         &quot;symbol&quot;: &quot;₹&quot;,
         &quot;rate&quot;: 84.5,
-        &quot;default_lang&quot;: &quot;mr&quot;,
+        &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;mr&quot;,
         &quot;is_indian&quot;: True,
     },
     &quot;India — Delhi NCR (INR ₹)&quot;: {
         &quot;currency_code&quot;: &quot;INR&quot;,
         &quot;symbol&quot;: &quot;₹&quot;,
         &quot;rate&quot;: 84.5,
-        &quot;default_lang&quot;: &quot;hi&quot;,
+        &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;hi&quot;,
         &quot;is_indian&quot;: True,
     },
     &quot;India — Karnataka (INR ₹)&quot;: {
         &quot;currency_code&quot;: &quot;INR&quot;,
         &quot;symbol&quot;: &quot;₹&quot;,
         &quot;rate&quot;: 84.5,
-        &quot;default_lang&quot;: &quot;kn&quot;,
+        &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;kn&quot;,
         &quot;is_indian&quot;: True,
     },
     &quot;India — Tamil Nadu (INR ₹)&quot;: {
         &quot;currency_code&quot;: &quot;INR&quot;,
         &quot;symbol&quot;: &quot;₹&quot;,
         &quot;rate&quot;: 84.5,
-        &quot;default_lang&quot;: &quot;ta&quot;,
+        &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;ta&quot;,
         &quot;is_indian&quot;: True,
     },
     &quot;India — Telangana (INR ₹)&quot;: {
         &quot;currency_code&quot;: &quot;INR&quot;,
         &quot;symbol&quot;: &quot;₹&quot;,
         &quot;rate&quot;: 84.5,
-        &quot;default_lang&quot;: &quot;te&quot;,
+        &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;te&quot;,
         &quot;is_indian&quot;: True,
     },
     &quot;India — Gujarat (INR ₹)&quot;: {
         &quot;currency_code&quot;: &quot;INR&quot;,
         &quot;symbol&quot;: &quot;₹&quot;,
         &quot;rate&quot;: 84.5,
-        &quot;default_lang&quot;: &quot;gu&quot;,
+        &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;gu&quot;,
         &quot;is_indian&quot;: True,
     },
     &quot;India — West Bengal (INR ₹)&quot;: {
         &quot;currency_code&quot;: &quot;INR&quot;,
         &quot;symbol&quot;: &quot;₹&quot;,
         &quot;rate&quot;: 84.5,
-        &quot;default_lang&quot;: &quot;bn&quot;,
+        &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;bn&quot;,
         &quot;is_indian&quot;: True,
     },
     &quot;USA — Iowa / Ames (USD $)&quot;: {
@@ -933,6 +940,7 @@ REGION_PRESETS: dict[str, dict[str, Any]] = {
         &quot;symbol&quot;: &quot;$&quot;,
         &quot;rate&quot;: 1.0,
         &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;en&quot;,
         &quot;is_indian&quot;: False,
     },
     &quot;United Kingdom (GBP £)&quot;: {
@@ -940,6 +948,7 @@ REGION_PRESETS: dict[str, dict[str, Any]] = {
         &quot;symbol&quot;: &quot;£&quot;,
         &quot;rate&quot;: 0.79,
         &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;en&quot;,
         &quot;is_indian&quot;: False,
     },
     &quot;European Union (EUR €)&quot;: {
@@ -947,6 +956,7 @@ REGION_PRESETS: dict[str, dict[str, Any]] = {
         &quot;symbol&quot;: &quot;€&quot;,
         &quot;rate&quot;: 0.92,
         &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;en&quot;,
         &quot;is_indian&quot;: False,
     },
     &quot;UAE — Dubai (AED)&quot;: {
@@ -954,6 +964,7 @@ REGION_PRESETS: dict[str, dict[str, Any]] = {
         &quot;symbol&quot;: &quot;AED &quot;,
         &quot;rate&quot;: 3.67,
         &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;en&quot;,
         &quot;is_indian&quot;: False,
     },
     &quot;Japan — Tokyo (JPY ¥)&quot;: {
@@ -961,6 +972,7 @@ REGION_PRESETS: dict[str, dict[str, Any]] = {
         &quot;symbol&quot;: &quot;¥&quot;,
         &quot;rate&quot;: 150.0,
         &quot;default_lang&quot;: &quot;en&quot;,
+        &quot;regional_lang&quot;: &quot;en&quot;,
         &quot;is_indian&quot;: False,
     },
 }
@@ -1868,17 +1880,27 @@ def render_top_navbar() -&gt; tuple[str, str, str]:
             unsafe_allow_html=True,
         )
     with reg_col:
+        st.markdown(
+            f&#x27;&lt;div style=&quot;font-size:0.85rem;color:{TEXT_MUTED};margin-bottom:0.25rem;&quot;&gt;{t(lang, &quot;region_label&quot;)}&lt;/div&gt;&#x27;,
+            unsafe_allow_html=True,
+        )
         region = st.selectbox(
-            t(lang, &quot;region_label&quot;),
+            &quot;State / Region &amp; Currency&quot;,
             options=region_list,
             key=&quot;region&quot;,
+            label_visibility=&quot;collapsed&quot;,
         )
     with lang_col:
+        st.markdown(
+            f&#x27;&lt;div style=&quot;font-size:0.85rem;color:{TEXT_MUTED};margin-bottom:0.25rem;&quot;&gt;{t(lang, &quot;lang_label&quot;)}&lt;/div&gt;&#x27;,
+            unsafe_allow_html=True,
+        )
         lang = st.selectbox(
-            t(lang, &quot;lang_label&quot;),
+            &quot;Language&quot;,
             options=lang_keys,
             format_func=lambda k: LANGUAGES[k],
             key=&quot;lang&quot;,
+            label_visibility=&quot;collapsed&quot;,
         )
 
     nav_cols = st.columns(len(NAV_PAGES), gap=&quot;small&quot;)
@@ -2036,7 +2058,7 @@ def page_home(df: pd.DataFrame, report: dict, lang: str, region: str) -&gt; None
             &quot;State / Region&quot;: r_name,
             &quot;Currency&quot;: f&quot;{r_cfg[&#x27;currency_code&#x27;]} ({r_cfg[&#x27;symbol&#x27;].strip()})&quot;,
             &quot;Rate (per 1 USD)&quot;: f&quot;{r_cfg[&#x27;symbol&#x27;]}{r_cfg[&#x27;rate&#x27;]:.2f}&quot;,
-            &quot;Regional Language&quot;: LANGUAGES[r_cfg[&quot;default_lang&quot;]],
+            &quot;Regional Language&quot;: LANGUAGES[r_cfg.get(&quot;regional_lang&quot;, r_cfg[&quot;default_lang&quot;])],
             &quot;Sample Median Price&quot;: format_currency(median_usd, r_name),
         }
         for r_name, r_cfg in REGION_PRESETS.items()
