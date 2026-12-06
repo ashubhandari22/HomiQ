@@ -247,7 +247,7 @@ def build_html(df: pd.DataFrame, report: dict, charts: dict[str, Path]) -> str:
       color: #64748b;
       border-top: 1px solid #cbd5e1;
       padding-top: 4px;
-      width: 100%;
+      white-space: nowrap;
     }}
     @bottom-right {{
       content: "Page " counter(page) " of " counter(pages);
@@ -256,6 +256,7 @@ def build_html(df: pd.DataFrame, report: dict, charts: dict[str, Path]) -> str:
       color: #64748b;
       border-top: 1px solid #cbd5e1;
       padding-top: 4px;
+      white-space: nowrap;
     }}
   }}
   body {{
@@ -607,7 +608,7 @@ def build_html(df: pd.DataFrame, report: dict, charts: dict[str, Path]) -> str:
 <ul>
   <li><strong>8.1 Top Navigation, Currency &amp; Localization Bar:</strong> Provides instant switching across 5 views (<em>Home</em>, <em>Explore Data</em>, <em>Predict Price</em>, <em>Performance</em>, <em>About</em>), 12 regional currencies (7 Indian states in INR ₹ + USA, UK, EU, UAE, Japan), and 8 languages without cross-reset glitches.</li>
   <li><strong>8.2 Expanded Front-Page Dashboard:</strong> Features a Hero CTA card, live <em>Market Pulse</em> Bento summary, KPI cards, one-click <em>Download Report (PDF)</em> button, State/Language directory, and expandable previews of Predict, Explore, Performance, and About.</li>
-  <li><strong>8.3 Interactive House Price Predictor:</strong> Uses 12 slider/dropdown inputs (with zero `-`/`+` steppers), supports <strong>Gaj</strong>, <strong>Sq Ft</strong>, <strong>Sq Meters</strong>, and <strong>Marla</strong> unit conversion, enforces strict zero-data input validation, and outputs the estimated price, ±MAE range, rate per unit, and neighborhood comparison chart.</li>
+  <li><strong>8.3 Interactive House Price Predictor:</strong> Uses 12 slider/dropdown inputs (with zero <code>-</code>/<code>+</code> steppers), supports <strong>Gaj</strong>, <strong>Sq Ft</strong>, <strong>Sq Meters</strong>, and <strong>Marla</strong> unit conversion, enforces strict zero-data input validation, and outputs the estimated price, ±MAE range, rate per unit, and neighborhood comparison chart.</li>
   <li><strong>8.4 Explore Data &amp; Model Performance Tabs:</strong> Present human-readable property tables (plus raw 81-column toggle), missing-value diagnostics, 7 interactive Plotly EDA charts, and residual/feature-importance diagnostics.</li>
 </ul>
 
